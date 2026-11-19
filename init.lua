@@ -1,9 +1,12 @@
-
 vim.g.mapleader = " "
 vim.g.maplocalleader = "\\"
 vim.cmd.colorschem("retrobox")
 vim.opt.number = true
 vim.opt.termguicolors = true
+
+-- Keyboard PROBLEM :9
+-- vim.keymap.set("i", "<M-0>", "9", { remap = false })
+vim.keymap.set("i", "`", "9", { remap = false })
 
 -- KEYMAPS --
 vim.keymap.set("n", "<leader>ff", "<cmd>Telescope find_files<cr>", {
@@ -49,6 +52,7 @@ require("lazy").setup({
 		"nvim-treesitter/nvim-treesitter",
 		build = ":TSUpdate",
 	},
+
 	{ "neovim/nvim-lspconfig" },
 	{
 		"nvim-telescope/telescope.nvim",
@@ -100,6 +104,7 @@ require("lazy").setup({
 			},
 		},
 	},
+
 	{
 		"saghen/blink.cmp",
 		-- Use a release tag to download pre-built binaries (saves you from needing Rust/Cargo installed)
@@ -190,7 +195,7 @@ require("lazy").setup({
 			})
 
 			-- 3. Explicitly enable the server so it automatically triggers on C/C++ files
-			vim.lsp.enable("clangd")
+			vim.lsp.enable({ "clangd", "pyright" })
 		end,
 	},
 	{
@@ -377,7 +382,7 @@ end
 
 -- Space Space → run code
 vim.keymap.set("n", "  ", function()
-	local runfile = vim.fn.getcwd() .. "/runfile.sh"
+	local runfile = vim.fn.getcwd() .. "/.nvimrun"
 
 	if vim.fn.filereadable(runfile) == 1 then
 		open_terminal({
@@ -392,3 +397,17 @@ end)
 vim.keymap.set("n", "<leader>t", function()
 	open_terminal()
 end)
+
+vim.diagnostic.config({
+	virtual_text = {
+		enabled = true,
+		spacing = 2,
+		prefix = "●",
+	},
+	signs = true,
+	underline = true,
+	update_in_insert = false,
+})
+
+vim.keymap.set("n", "gd", vim.lsp.buf.definition, { desc = "Go to Definition" })
+vim.keymap.set("n", "gi", vim.lsp.buf.implementation, { desc = "Go to Implementation" })
