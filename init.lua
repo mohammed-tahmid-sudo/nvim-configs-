@@ -59,6 +59,10 @@ require("lazy").setup({
 		dependencies = { "nvim-lua/plenary.nvim" },
 	},
 	{
+		"mason-org/mason.nvim",
+		opts = {},
+	},
+	{
 		"nvim-lualine/lualine.nvim",
 		dependencies = { "nvim-tree/nvim-web-devicons" },
 		config = function()
@@ -75,6 +79,7 @@ require("lazy").setup({
 		"stevearc/conform.nvim",
 		config = function()
 			require("conform").setup({
+
 				formatters_by_ft = {
 					lua = { "stylua" },
 					python = { "isort", "black" },
@@ -82,7 +87,14 @@ require("lazy").setup({
 					cpp = { "clang-format" },
 					objc = { "clang-format" },
 					cuda = { "clang-format" },
+					kotlin = { "ktlint" },
 				},
+				formatters = {
+					ktlint = {
+						args = { "--format", "--stdin", "-l", "none" },
+					},
+				},
+				format_on_save = { timeout_ms = 10000 },
 			})
 		end,
 	},
@@ -189,13 +201,18 @@ require("lazy").setup({
 
 			-- 2. Configure clangd using the new native Neovim 0.11+ API
 			-- (No need to pass capabilities manually; blink.cmp hooks into this automatically!)
-			vim.lsp.config("clangd", {
-				cmd = { "clangd" },
-				-- Add any other custom clangd flags or settings here if needed
-			})
 
 			-- 3. Explicitly enable the server so it automatically triggers on C/C++ files
-			vim.lsp.enable({ "clangd", "pyright" })
+			vim.lsp.enable({ "clangd", "pyright", "kotlin_lsp" })
+
+			vim.lsp.config("clangd", {
+				cmd = { "clangd" },
+			})
+			vim.lsp.config("kotlin_lsp", {
+				cmd = { "kotlin-lsp", "--stdio" },
+				filetypes = { "kotlin" },
+				root_dir = vim.fs.root(0, { "build.gradle.kts", "settings.gradle.kts" }),
+			})
 		end,
 	},
 	{
