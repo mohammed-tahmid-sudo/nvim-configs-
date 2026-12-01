@@ -19,7 +19,7 @@ vim.keymap.set({ "n", "v" }, "<leader>F", function()
 	require("conform").format({
 		lsp_fallback = true,
 		async = false,
-		timeout_ms = 500,
+		timeout_ms = 5000,
 	})
 end, { desc = "Format file or range" })
 
@@ -87,14 +87,8 @@ require("lazy").setup({
 					cpp = { "clang-format" },
 					objc = { "clang-format" },
 					cuda = { "clang-format" },
-					kotlin = { "ktlint" },
+					kotlin = { "ktfmt" },
 				},
-				formatters = {
-					ktlint = {
-						args = { "--format", "--stdin", "-l", "none" },
-					},
-				},
-				format_on_save = { timeout_ms = 10000 },
 			})
 		end,
 	},
